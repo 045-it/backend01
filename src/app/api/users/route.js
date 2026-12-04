@@ -27,7 +27,6 @@ export async function GET() {
 export async function POST(req) {
   try {
     const body = await req.json();
-
     const {
       firstname,
       fullname,
@@ -59,7 +58,6 @@ export async function POST(req) {
       );
     }
 
-    // แฮชรหัสผ่านด้วย bcrypt (salt rounds = 10)
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const [result] = await db.query(
