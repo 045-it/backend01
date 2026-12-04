@@ -3,13 +3,8 @@ import db from '../../lib/db';
 
 export async function GET() {
   try {
-    // ดึงข้อมูลผู้ใช้ (ระบุเฉพาะคอลัมน์ที่ต้องใช้ ไม่ดึง password ออกไป)
-    const [rows] = await db.query(
-      'SELECT id, firstname, fullname, lastname, username, status, created_at, updated_at FROM tbl_users'
-    );
 
-    // หรือหากต้องการดึงทุกคอลัมน์:
-     //const [rows] = await db.query('SELECT * FROM tbl_users');
+     const [rows] = await db.query('SELECT * FROM tbl_users');
 
     return NextResponse.json({
       status: 'ok',
@@ -18,6 +13,32 @@ export async function GET() {
     });
   } catch (err) {
     console.error('Database query error:', err);
+    return NextResponse.json(
+      { error: 'Database error', details: err.message },
+      { status: 500 }
+    );
+  }
+}
+export async function POST(request) {
+  try {
+    const body = await request.json();
+    const { firstname, fullname, lastname, username, password, status } = body;
+
+    const [result] = await db.query(
+      'INSERT INTO tbl_users (firstname, fullname, lastname, username, password, status) VALUES (?, ?, ?, ?, ?, ?)',
+      [firstname, fullname, lastname, username, password, status || 'active']
+    );
+
+    return NextResponse.json(
+      {
+        status: 'ok',
+        message: 'เพิ่มข้อมูลผู้ใช้สำเร็จ',
+        insertId: result.insertId,
+      },
+      { status: 201 }
+    );
+  } catch (err) {
+    console.error('Database insert error:', err);
     return NextResponse.json(
       { error: 'Database error', details: err.message },
       { status: 500 }
